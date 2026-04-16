@@ -1,0 +1,34 @@
+{
+    "HfC": {
+        "viable": true,
+        "L_opt": 0.10988214111328125,
+        "mass": 2780.0181701660154,
+        "T_surf_max": 3697.2137899126337,
+        "T_base_max": 539.7649708407284,
+        "T_air_max": 343.1445944832122
+    },
+    "TaC": {
+        "viable": true,
+        "L_opt": 0.19905889892578127,
+        "mass": 5828.444560546875,
+        "T_surf_max": 3737.819603619329,
+        "T_base_max": 539.5995361458426,
+        "T_air_max": 343.14670893797177
+    },
+    "ZrC": {
+        "viable": false,
+        "reason": "T_surf (3755.3) > 3700"
+    },
+    "SiC": {
+        "viable": false,
+        "reason": "T_surf (3769.7) > 3097"
+    },
+    "HfB2": {
+        "viable": false,
+        "reason": "T_surf (3701.5) > 3523"
+    },
+    "ZrB2": {
+        "viable": false,
+        "reason": "T_surf (3729.5) > 3313"
+    }
+}
