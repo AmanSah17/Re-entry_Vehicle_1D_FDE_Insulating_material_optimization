@@ -1,0 +1,7 @@
+FINAL DESIGN SUMMARY
+--------------------
+Optimal Sandwich: HfC / SiC
+Thicknesses: L1=16.3mm, L2=65.0mm
+Total Mass: 827.22 kg
+Al Max Temp: 500.0 K
+Cooling: Fan + Graphite Fins

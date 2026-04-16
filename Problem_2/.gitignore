@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+venv/
+.venv/
+
+# Project Specific
+results/no_fin/*.npz
+results/with_fin/*.npz
+*.npz
+
+# VS Code / IDE
+.vscode/
+.idea/
+
+# Large binaries
+results/**/*.gif
+# keep PNGs for README
+!results/**/*.png
