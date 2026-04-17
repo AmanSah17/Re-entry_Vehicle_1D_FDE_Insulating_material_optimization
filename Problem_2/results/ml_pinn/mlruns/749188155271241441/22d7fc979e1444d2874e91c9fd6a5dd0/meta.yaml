@@ -1,0 +1,14 @@
+artifact_uri: file:///C:/Users/amans/Downloads/Turing_Assesment/Problem_2/results/ml_pinn/mlruns/749188155271241441/22d7fc979e1444d2874e91c9fd6a5dd0/artifacts
+end_time: 1776435365481
+entry_point_name: ''
+experiment_id: '749188155271241441'
+lifecycle_stage: active
+run_id: 22d7fc979e1444d2874e91c9fd6a5dd0
+run_name: viz_hfcsic_graphite_fin
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1776435174545
+status: 3
+tags: []
+user_id: amans

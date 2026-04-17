@@ -33,7 +33,7 @@ from config import (
     L_AL, RHO_AL, CP_AL, K_AL, ALPHA_AL, T_DEF_AL, T_MELT_AL,
     H_CONV, T_INLET, T_INSIDE_MAX, CP_AIR, M_DOT_PRIME, Q_EQUIP,
     UHTM, ALL_PAIRS, PRIMARY_PAIR, L_INS_MAX,
-    RES_NO_FIN, N_NODES_PER_LAYER, CFL_SAFETY, SAVE_EVERY_FRAC, q_aero
+    RES_V3, N_NODES_PER_LAYER, CFL_SAFETY, SAVE_EVERY_FRAC, q_aero
 )
 
 MONITOR_STEPS = 50000   # Print progress every this many steps
@@ -81,7 +81,8 @@ def fdm_time_loop(T, N1, N2, N3,
 
     # Energy accumulators
     E_in_net   = 0.0
-    E_conv_out = 0.0
+    E_equip    = 0.0
+    E_flow_out = 0.0
 
     # Failure tracking
     fail_surf  = False
@@ -110,11 +111,15 @@ def fdm_time_loop(T, N1, N2, N3,
             save_idx += 1
 
         # ── Aerodynamic flux (exponential) ────────────────────────────────────
+        # ── Aerodynamic flux (exponential) ────────────────────────────────────
         q_flux = 10.0e6 * np.exp(0.00012 * t_now)
         q_rad  = eps * sigma * (T[0]**4 - T_space**4)
-        q_conv = h_multiplier * h_conv * (T[iback] - T[iair])
+        
+        # Power into the system per m² exposed
+        # Note: Q_EQUIP and M_DOT term only affect the air node energy
         E_in_net   += (q_flux - q_rad) * dt
-        E_conv_out += q_conv * dt
+        E_equip    += Q_EQUIP * dt
+        E_flow_out += (m_dot * cp_air * (T[iair] - T_inlet)) * dt
 
         # ── Failure detection ─────────────────────────────────────────────────
         if (not fail_surf) and T[0] > 4163.0:   # HfC melt — checked later
@@ -153,10 +158,7 @@ def fdm_time_loop(T, N1, N2, N3,
             T_new[i] = T[i] + dt * alpha1 * (T[i-1] - 2.0*T[i] + T[i+1]) / (dx1*dx1)
 
         # ── Last L1 node (N1-1) ───────────────────────────────────────────────
-        T_new[N1-1] = T[N1-1] + dt * (
-            k1 * (T[N1-2] - T[N1-1]) / dx1
-          - k_12 * (T[N1-1] - T[i12]) / dx1
-        ) / (rho1*cp1*dx1)
+        T_new[N1-1] = T[N1-1] + dt * k1 * (T[N1-2] - 2.0*T[N1-1] + T[i12]) / (dx1*dx1*rho1*cp1)
 
         # ── L1–L2 interface (i12) ─────────────────────────────────────────────
         T_new[i12] = T[i12] + dt * (
@@ -169,10 +171,7 @@ def fdm_time_loop(T, N1, N2, N3,
             T_new[i] = T[i] + dt * alpha2 * (T[i-1] - 2.0*T[i] + T[i+1]) / (dx2*dx2)
 
         # ── Last L2 node (i23-1) ──────────────────────────────────────────────
-        T_new[i23-1] = T[i23-1] + dt * (
-            k2  * (T[i23-2] - T[i23-1]) / dx2
-          - k_23*(T[i23-1]  - T[i23])   / dx2
-        ) / (rho2*cp2*dx2)
+        T_new[i23-1] = T[i23-1] + dt * k2 * (T[i23-2] - 2.0*T[i23-1] + T[i23]) / (dx2*dx2*rho2*cp2)
 
         # ── L2–Al interface (i23) ─────────────────────────────────────────────
         T_new[i23] = T[i23] + dt * (
@@ -185,10 +184,7 @@ def fdm_time_loop(T, N1, N2, N3,
             T_new[i] = T[i] + dt * alpha3 * (T[i-1] - 2.0*T[i] + T[i+1]) / (dx3*dx3)
 
         # ── Al last interior node (iback-1) ───────────────────────────────────
-        T_new[iback-1] = T[iback-1] + dt * (
-            k3*(T[iback-2] - T[iback-1]) / dx3
-          - k3*(T[iback-1] - T[iback])   / dx3
-        ) / (rho3*cp3*dx3)
+        T_new[iback-1] = T[iback-1] + dt * alpha3 * (T[iback-2] - 2.0*T[iback-1] + T[iback]) / (dx3*dx3)
 
         # ── Al back node (iback) ──────────────────────────────────────────────
         T_new[iback] = T[iback] + dt * (
@@ -216,7 +212,7 @@ def fdm_time_loop(T, N1, N2, N3,
 
     return (T_history[:save_idx], t_history[:save_idx], T,
             T_init, fail_surf, fail_l2, fail_al, fail_air, fail_time,
-            E_in_net, E_conv_out,
+            E_in_net, E_equip, E_flow_out,
             T_surf_max, T_if12_max, T_if23_max, T_al_max, T_air_max)
 
 
@@ -277,7 +273,7 @@ def run_fdm(name1, name2, L1, L2, h_conv=H_CONV, h_mult=1.0, scale_factor=1.0):
     t_wall = time.perf_counter()
     (T_hist, t_hist, T_final, T_init,
      fail_surf, fail_l2, fail_al, fail_air, fail_time,
-     E_in_net, E_conv_out,
+     E_in_net, E_equip, E_flow_out,
      T_surf_max, T_if12_max, T_if23_max, T_al_max, T_air_max) = \
         fdm_time_loop(
             T0, N1, N2, N3,
@@ -309,9 +305,8 @@ def run_fdm(name1, name2, L1, L2, h_conv=H_CONV, h_mult=1.0, scale_factor=1.0):
     Cs[iair]      = C_air_lump
 
     dU = float(np.sum(Cs * (T_final - T_init)))
-    E_equip  = Q_EQUIP * T_FLIGHT
     E_in_tot = E_in_net + E_equip
-    bal_err  = abs(dU - (E_in_tot - E_conv_out))
+    bal_err  = abs(dU - (E_in_tot - E_flow_out))
     rel_err  = 100.0 * bal_err / max(abs(E_in_tot), 1.0)
 
     print(f"  Wall time: {wall_time:.1f} s")
@@ -359,7 +354,7 @@ def run_fdm(name1, name2, L1, L2, h_conv=H_CONV, h_mult=1.0, scale_factor=1.0):
 
 # ─────────────────────────────────────────────────────────────────────────────
 def save_result(res):
-    path = os.path.join(RES_NO_FIN, f"{res['pair']}_fdm.npz")
+    path = os.path.join(RES_V3, f"{res['pair']}_fdm.npz")
     np.savez_compressed(path,
         T_history = res["T_history"],
         t_history = res["t_history"],
@@ -392,7 +387,7 @@ def save_scalar_json(all_res):
             "fail_surface": ff["surface"],  "fail_al_def": ff["al_deform"],
             "fail_air":     ff["air_temp"], "fail_time_s":  ff["fail_time_s"],
         })
-    path = os.path.join(RES_NO_FIN, "fdm_summary.json")
+    path = os.path.join(RES_V3, "fdm_summary.json")
     with open(path, "w") as fh:
         json.dump(out, fh, indent=2)
     print(f"  [JSON] → {path}")
@@ -434,7 +429,7 @@ if __name__ == "__main__":
 
     # Load Step-01 results if available
     opt_L = {}
-    summary_path = os.path.join(RES_NO_FIN, "summary_no_fin.json")
+    summary_path = os.path.join(RES_V3, "summary_v3.json")
     if os.path.exists(summary_path):
         with open(summary_path) as fh:
             for entry in json.load(fh):
@@ -466,4 +461,4 @@ if __name__ == "__main__":
         all_results.append(res)
 
     save_scalar_json(all_results)
-    print(f"\n  Done. Results → {RES_NO_FIN}")
+    print(f"\n  Done. Results → {RES_V3}")

@@ -1,0 +1,10 @@
+artifact_location: file:///C:/Users/amans/Downloads/Turing_Assesment/Problem_2/results/ml_pinn/mlruns/749188155271241441/models/m-ebb260a07ca04f17a6aa0b085e3443aa/artifacts
+creation_timestamp: 1776435150793
+experiment_id: '749188155271241441'
+last_updated_timestamp: 1776435163258
+model_id: m-ebb260a07ca04f17a6aa0b085e3443aa
+model_type: null
+name: pytorch_model
+source_run_id: 0bf61044a36047f296545ecab84f60ea
+status: 2
+status_message: null

@@ -1,0 +1,16 @@
+{
+  "stage1": {
+    "records": [],
+    "best_epoch": 0,
+    "best_total": Infinity,
+    "stopped_epoch": 0,
+    "patience": 15
+  },
+  "stage2": {
+    "records": [],
+    "best_epoch": 0,
+    "best_total": Infinity,
+    "stopped_epoch": 0,
+    "patience": 15
+  }
+}

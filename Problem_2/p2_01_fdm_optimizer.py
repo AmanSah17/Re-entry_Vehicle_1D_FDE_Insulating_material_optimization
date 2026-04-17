@@ -10,17 +10,18 @@ consistency with the final validation results (p2_02).
 
 import numpy as np
 import os, sys, json, time
+from tqdm import tqdm
 from p2_02_fdm_cuda_solver import run_fdm
 from config import (
     UHTM, ALL_PAIRS, PRIMARY_PAIR, T_DEF_AL, T_INSIDE_MAX, AREA_EXPOSED,
-    RES_NO_FIN, L_INS_MAX
+    RES_V3, L_INS_MAX
 )
 
 def optimize_pair_fdm(name1, name2, n_bisect=12):
     print(f"\n  ── [OPTIMIZING] {name1} / {name2} (FDM-based) ──")
     
-    L_low = 0.005  # 5 mm
-    L_high = L_INS_MAX  # 10 cm
+    L_low = 0.100   # 10 cm (Lower bound per user request)
+    L_high = 0.150  # 15 cm (Upper bound per user request)
     best_L = L_high
     best_res = None
     
@@ -36,11 +37,12 @@ def optimize_pair_fdm(name1, name2, n_bisect=12):
     # Binary search for minimum thickness keep Al < 500K
     for _ in range(n_bisect):
         L_mid = 0.5 * (L_low + L_high)
-        # Try a few splits to see if any work
+        # Prefer thinner outer layer (L1) and thicker absorber (L2)
+        # Split f = L1/Ltot. Try 5%, 10%, 20%
         found = False
-        for f in [0.2, 0.5, 0.8]:
+        for f in [0.05, 0.10, 0.20]:
             L1, L2 = f * L_mid, (1-f) * L_mid
-            res = run_fdm(name1, name2, L1, L2, scale_factor=0.1)
+            res = run_fdm(name1, name2, L1, L2, scale_factor=0.2)
             T_al_max = np.max(res["T_history"][:, res["i23"]:res["iback"]+1])
             T_surf_max = np.max(res["T_history"][:, 0])
             
@@ -84,11 +86,12 @@ if __name__ == "__main__":
     results = []
     # Test primary and a few promising ones to save time, or all if quick
     # Let's do all pairs to ensure Task 2 is complete.
-    for (n1, n2) in ALL_PAIRS:
+    for (n1, n2) in tqdm(ALL_PAIRS, desc="Optimizing Pairs"):
         res = optimize_pair_fdm(n1, n2)
         results.append(res)
         
-    out_path = os.path.join(RES_NO_FIN, "summary_no_fin.json")
+    from config import RES_V3
+    out_path = os.path.join(RES_V3, "summary_v3.json")
     with open(out_path, "w") as f:
         json.dump(results, f, indent=2)
         

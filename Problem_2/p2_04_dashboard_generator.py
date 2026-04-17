@@ -35,7 +35,8 @@ import matplotlib.colors as mcolors
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from config import (
     SIGMA, EPSILON, T_SPACE, T_FLIGHT, L_AL, T_DEF_AL, T_MELT_AL,
-    T_INSIDE_MAX, UHTM, ALL_PAIRS, PRIMARY_PAIR, RES_NO_FIN, N_NODES_PER_LAYER, q_aero
+    T_INSIDE_MAX, UHTM, ALL_PAIRS, PRIMARY_PAIR, RES_V3, RES_V3, N_NODES_PER_LAYER, q_aero,
+    N_FRAMES_GIF
 )
 
 DARK_BG  = '#0D1117'
@@ -67,7 +68,7 @@ PAIR_COLORS = {
 # ─────────────────────────────────────────────────────────────────────────────
 def load_npz(pair_name):
     """Load saved FDM arrays for a pair."""
-    path = os.path.join(RES_NO_FIN, f"{pair_name}_fdm.npz")
+    path = os.path.join(RES_V3, f"{pair_name}_fdm.npz")
     if not os.path.exists(path):
         print(f"  [WARN] .npz not found for {pair_name}: {path}")
         return None
@@ -230,7 +231,7 @@ def make_static_dashboard(name1, name2, data):
     fig.suptitle(f"2-Layer UHTM Dashboard  ▸  {name1} / {name2}",
                  color='white', fontsize=13, fontweight='bold', y=0.995)
 
-    fname = os.path.join(RES_NO_FIN, f"{pair}_dashboard_final.png")
+    fname = os.path.join(RES_V3, f"{pair}_dashboard_final.png")
     fig.savefig(fname, dpi=130, bbox_inches='tight', facecolor=fig.get_facecolor())
     plt.close(fig)
     print(f"  [PNG] Saved → {fname}")
@@ -337,7 +338,7 @@ def make_animated_gif(name1, name2, data, n_frames=90):
 
     ani = animation.FuncAnimation(fig, update, frames=n_frames,
                                   init_func=init, blit=False, interval=60)
-    gif_path = os.path.join(RES_NO_FIN, f"{pair}_dashboard.gif")
+    gif_path = os.path.join(RES_V3, f"{pair}_dashboard.gif")
     ani.save(gif_path, writer='pillow', fps=12)
     plt.close(fig)
     print(f"  [GIF] Saved → {gif_path}")
@@ -366,7 +367,7 @@ def surface_temp_overlay(all_data):
     ax.legend(fontsize=7, facecolor=PANEL_BG, edgecolor='#30363D', labelcolor='white',
               ncol=3, loc='upper left')
 
-    fname = os.path.join(RES_NO_FIN, "all_pairs_surface_temp.png")
+    fname = os.path.join(RES_V3, "all_pairs_surface_temp.png")
     fig.savefig(fname, dpi=130, bbox_inches='tight', facecolor=fig.get_facecolor())
     plt.close(fig)
     print(f"  [PNG] Overlay → {fname}")
@@ -375,7 +376,7 @@ def surface_temp_overlay(all_data):
 # ─────────────────────────────────────────────────────────────────────────────
 if __name__ == "__main__":
     # Auto-discover available .npz files
-    npz_files = [f for f in os.listdir(RES_NO_FIN) if f.endswith("_fdm.npz")]
+    npz_files = [f for f in os.listdir(RES_V3) if f.endswith("_fdm.npz")]
     if not npz_files:
         print("  No .npz files found in results/no_fin/  — run p2_02 first.")
         sys.exit(0)
@@ -414,4 +415,4 @@ if __name__ == "__main__":
     if all_loaded:
         surface_temp_overlay(all_loaded)
 
-    print(f"\n  All dashboards complete. Output → {RES_NO_FIN}")
+    print(f"\n  All dashboards complete. Output → {RES_V3}")

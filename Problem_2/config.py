@@ -93,7 +93,7 @@ FIN_MAT = {
 # ─────────────────────────────────────────────────────────────────────────────
 #  DESIGN CONSTRAINTS
 # ─────────────────────────────────────────────────────────────────────────────
-L_INS_MAX  = 0.10      # Total insulation thickness ≤ 10 cm  [m]
+L_INS_MAX  = 0.150      # Total insulation thickness ≤ 15 cm  [m] (Problem Reiteration)
 L_FIN_GAP  = 0.10      # Max fin height space (10 cm gap)     [m]
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -123,7 +123,7 @@ ALL_PAIRS = get_all_pairs()   # 15 unique heterogeneous pairs
 N_NODES_PER_LAYER = 500     # Spatial nodes per material layer
 CFL_SAFETY        = 0.40    # CFL safety factor  (< 0.5 for explicit)
 SAVE_EVERY_FRAC   = 0.002   # Save snapshot every 0.2 % of total steps
-N_FRAMES_GIF      = 200     # Animation frames in output GIF
+N_FRAMES_GIF      = 500     # Animation frames in output GIF (Sweeter transitions)
 
 # ─────────────────────────────────────────────────────────────────────────────
 #  OUTPUT DIRECTORIES
@@ -133,6 +133,7 @@ BASE_DIR    = os.path.dirname(os.path.abspath(__file__))
 RES_NO_FIN  = os.path.join(BASE_DIR, "results", "no_fin")
 RES_FIN     = os.path.join(BASE_DIR, "results", "with_fin")
 RES_MITIG   = os.path.join(BASE_DIR, "results", "mitigation")
+RES_V3      = os.path.join(BASE_DIR, "results", "results_3")
 
-for _d in [RES_NO_FIN, RES_FIN, RES_MITIG]:
+for _d in [RES_NO_FIN, RES_FIN, RES_MITIG, RES_V3]:
     os.makedirs(_d, exist_ok=True)

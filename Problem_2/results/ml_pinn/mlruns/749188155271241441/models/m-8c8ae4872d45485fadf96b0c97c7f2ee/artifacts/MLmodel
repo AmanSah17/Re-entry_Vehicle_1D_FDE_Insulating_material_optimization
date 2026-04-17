@@ -1,0 +1,23 @@
+artifact_path: file:///C:/Users/amans/Downloads/Turing_Assesment/Problem_2/results/ml_pinn/mlruns/749188155271241441/models/m-8c8ae4872d45485fadf96b0c97c7f2ee/artifacts
+flavors:
+  python_function:
+    config:
+      device: null
+    data: data
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.pytorch
+    pickle_module_name: mlflow.pytorch.pickle_module
+    python_version: 3.10.0
+  pytorch:
+    code: null
+    model_data: data
+    pytorch_version: 2.6.0+cu124
+mlflow_version: 3.1.4
+model_id: m-8c8ae4872d45485fadf96b0c97c7f2ee
+model_size_bytes: 1122608
+model_uuid: m-8c8ae4872d45485fadf96b0c97c7f2ee
+prompts: null
+run_id: 4f0748df9abf4698beef8943a8f84a3a
+utc_time_created: '2026-04-17 14:01:52.972424'
